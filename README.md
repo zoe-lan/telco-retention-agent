@@ -6,6 +6,9 @@ A churn model, the economics of a retention discount, and an AI analyst that ans
 plain English. Every number is computed on customers the model never saw, and every AI answer shows the tool
 calls behind it.
 
+**Live app: [telco-retention-agent.onrender.com](https://telco-retention-agent.onrender.com)**
+<sub>(free hosting: after 15 minutes without visitors, the first page load takes about a minute to wake up)</sub>
+
 <p align="center">
   <img src="docs/screenshots/simulator.png" width="900" alt="Campaign simulator: who gets the offer, the offer, the assumptions, and the expected result with a profit curve">
 </p>
@@ -38,6 +41,7 @@ Backtest on **1,409 held-out customers**: never used for training or for choosin
 | Offering the discount to everyone | **−$6,698**: most customers would have stayed and still take the discount |
 | Robustness to the unknown save rate | Targeting makes money at every save rate from 10% to 40% and beats the rule of thumb at each one; a blanket discount loses money below 30% |
 | Model quality | ROC AUC 0.830, calibration within 2.2 percentage points, top 20% of customers hold 47% of churners |
+| AI analyst on the live site | 27 of 27 test questions passed; every expected number correct; 96% of all numbers in answers traced to a tool output; 4.2 s and about $0.016 per answer |
 | Data quality | 7,043 records checked by 8 automated rules; 11 blank values traced to brand-new customers and fixed, none dropped |
 | Software quality | 30 automated tests, CI on every push, Docker image deployed on Render |
 
@@ -118,6 +122,10 @@ much the campaign is worth, not whether to run it, and the pilot measures it.
 Business users ask in plain English; the LLM answers **only through tools**: the tools do the arithmetic, the
 model explains it.
 
+<p align="center">
+  <img src="docs/screenshots/ask.png" width="784" alt="The AI analyst on the live site answering whether a blanket 20% discount is worth it, with its three tool calls shown">
+</p>
+
 | Tool | Answers |
 |---|---|
 | `get_portfolio_overview` | How are we doing overall? |
@@ -140,6 +148,16 @@ checked for the right **tools**, the right **numbers** (computed by calling the 
 retraining), required and forbidden **statements**, and **numeric grounding**: every number in the answer must trace
 back to a tool output.
 
+**Results on the live site** (15 Dec 2026, [full report](evals/results/deployed-site-2026-12-15.md), [recorded answers](evals/recorded/deployed-site-2026-12-15.json)):
+
+| Measure | Result |
+|---|---|
+| Questions passed | **27 / 27** (overview 3, segments 4, customers 4, campaigns 6, pilot 1, model 3, guardrails 6) |
+| Expected numbers present and correct | **31 / 31** |
+| Numbers traced to a tool output | **325 / 337 (96.4%)**: none of the other 12 is wrong; 9 are definitions or illustrations ("50% or more", "95% interval"), 3 are the model's own correct arithmetic, which breaks the tools-do-the-math rule |
+| Model calls per question | 1.8 on average; refusals answer without calling any tool |
+| Latency and cost | 4.2 s per answer on average; $0.42 for all 27 questions |
+
 The grader is itself tested. A run with reference answers must pass 27/27, and a run with every number shifted by 25% must fail every
 fact check. It does (0% fact accuracy), which also exposed and fixed a tolerance that was too loose.
 
@@ -160,7 +178,8 @@ make test          # validates data, trains and evaluates models, writes reports
 make serve         # http://localhost:7860
 
 export ANTHROPIC_API_KEY=...   # enables the AI analyst; everything else works without it
-make eval-agent                # runs the 27 evaluation questions against the live model
+make eval-agent                # runs the 27 evaluation questions locally
+make eval-deployed URL=https://telco-retention-agent.onrender.com   # or against the deployed site
 ```
 
 ## Project layout

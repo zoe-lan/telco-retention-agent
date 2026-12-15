@@ -3,6 +3,8 @@
 The app is one Docker container. `render.yaml` (a Render Blueprint) describes the whole service, so a deployment
 is a few clicks and every later push to `main` redeploys automatically.
 
+**Live:** https://telco-retention-agent.onrender.com (deployed 15 Dec 2026)
+
 | | |
 |---|---|
 | Host | Render web service, free plan (0.1 CPU, 512 MB; the app uses about 100 MB) |

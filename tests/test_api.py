@@ -40,6 +40,7 @@ def test_agent_chat_and_rate_limit(service):
     body = r.json()
     assert body["answer"] == "Fine." and body["steps"][0]["tool"] == "get_portfolio_overview"
     assert "output" not in body["steps"][0]  # raw tool outputs are not sent to the browser
+    assert "model" not in body and "agent_model" not in c.get("/api/meta").json()
     assert c.post("/api/agent/chat", json={"question": "again"}).status_code == 200
     assert c.post("/api/agent/chat", json={"question": "third"}).status_code == 429
 

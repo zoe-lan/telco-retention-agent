@@ -12,6 +12,11 @@ points of the truth. The corrupted run (all numbers shifted 25%) still passed on
 reported as 2.8%. A small value plus a loose absolute tolerance meant a 25% error went unnoticed. I tightened it to the
 rounding limit (0.51 points). Without the negative control, I would never have known.
 
+**The model still does a little arithmetic on its own.** On the live site, 3 of 27 answers contained a number the model
+computed itself (328 of 1,409 is "about 23%"; a rough sum of five values; 328 − 296 = 32). All three were right, but
+the system prompt says tools do the math, and the grounding check caught them. The fix is either a small
+`calculate` tool or tools that return the derived figures directly (e.g. the share of the book in each tier).
+
 **Clean features beat more features for explanations.** With redundant inputs, the logistic model told one new
 customer that their "total billed to date lowers risk". That is mathematically true for the model and useless for
 a retention manager. Removing the linearly redundant inputs cost almost no accuracy and made the explanations make sense.

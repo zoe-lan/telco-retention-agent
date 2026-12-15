@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, ValidationError
 from ..agent.llm import LLM, api_key_available
 from ..agent.loop import MAX_QUESTION_CHARS, run_agent
 from ..agent.tools import CampaignArgs, FindArgs, SegmentArgs
-from ..config import AGENT_DAILY_CAP, AGENT_MODEL, AGENT_RATE_PER_MIN, FIGURES
+from ..config import AGENT_DAILY_CAP, AGENT_RATE_PER_MIN, FIGURES
 from ..service import SEGMENT_COLUMNS, NotFoundError, RetentionService, get_service
 from .ratelimit import RateLimiter
 
@@ -74,10 +74,8 @@ def create_app(service: RetentionService | None = None,
 
     @app.get("/api/meta")
     def meta():
-        model = llm()
         return {
-            "agent_enabled": model is not None,
-            "agent_model": getattr(model, "model", AGENT_MODEL) if model else None,
+            "agent_enabled": llm() is not None,
             "questions_left_today": limiter.remaining_today,
             "assumptions": svc().assumptions.to_dict(),
             "segment_options": SEGMENT_COLUMNS,
@@ -138,7 +136,9 @@ def create_app(service: RetentionService | None = None,
         except Exception as e:  # upstream API errors, timeouts
             log.exception("agent failed")
             raise HTTPException(502, f"The AI analyst is unavailable right now ({type(e).__name__}). Please retry.")
-        return res.to_dict()
+        body = res.to_dict()
+        body.pop("model", None)  # the page shows answers and tool calls, not vendor details
+        return body
 
     # ------------------------------------------------------------------ web UI
     if FIGURES.exists():
