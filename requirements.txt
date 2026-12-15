@@ -1,0 +1,11 @@
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+lightgbm==4.7.0
+matplotlib==3.11.2
+joblib==1.6.0
+PyYAML==6.0.3
+pydantic==2.13.5
+fastapi==0.168.1
+uvicorn[standard]==0.54.0
+anthropic==2.21.0

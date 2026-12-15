@@ -1,0 +1,15 @@
+# Render Blueprint: the whole deployment as code (New > Blueprint in the Render dashboard).
+services:
+  - type: web
+    name: telco-retention-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY   # entered in the dashboard when the Blueprint is created; never in git
+        sync: false
+      - key: AGENT_RATE_PER_MIN  # questions per visitor per minute
+        value: "6"
+      - key: AGENT_DAILY_CAP     # questions per day across all visitors; bounds the API bill
+        value: "300"

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retention Analyst · churn model + AI agent</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>Retention Analyst</h1>
+        <p class="sub">Who is likely to leave, why, and whether a discount is worth it. A churn model, offer
+          economics and an AI analyst working on <span id="n-customers">1,409</span> held-out telecom customers.</p>
+      </div>
+      <nav class="links">
+        <a href="https://github.com/zoe-lan/telco-retention-agent" target="_blank" rel="noopener">GitHub</a>
+        <a href="/docs" target="_blank" rel="noopener">API docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis" id="kpis" aria-label="Portfolio overview">
+      <div class="kpi"><div class="kpi-label">Customers</div><div class="kpi-value" id="k-customers">–</div></div>
+      <div class="kpi"><div class="kpi-label">Expected churn</div><div class="kpi-value" id="k-churn">–</div></div>
+      <div class="kpi"><div class="kpi-label">High-risk customers</div><div class="kpi-value" id="k-high">–</div></div>
+      <div class="kpi"><div class="kpi-label">12-month value at risk</div><div class="kpi-value" id="k-var">–</div></div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab active" data-tab="ask" aria-selected="true">Ask the analyst</button>
+      <button role="tab" class="tab" data-tab="sim" aria-selected="false">Campaign simulator</button>
+      <button role="tab" class="tab" data-tab="seg" aria-selected="false">Segments</button>
+      <button role="tab" class="tab" data-tab="model" aria-selected="false">Model</button>
+    </div>
+
+    <!-- Ask -->
+    <section class="panel" id="tab-ask" role="tabpanel">
+      <div id="agent-off" class="notice" hidden></div>
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="msg bot intro">
+          Ask me about churn risk, specific customers, or whether a retention offer pays off. I answer only from
+          the model and the numbers below, and I show my work.
+        </div>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip">Which segments should we focus on first?</button>
+        <button class="chip">Is it worth giving every customer 20% off for 3 months?</button>
+        <button class="chip">We have $10,000. Who should we target?</button>
+        <button class="chip">Why is customer 6023-YEBUP likely to churn?</button>
+        <button class="chip">How would we test whether the offer really works?</button>
+      </div>
+      <form class="ask" id="ask-form">
+        <input id="q" type="text" maxlength="2000" autocomplete="off"
+               placeholder="e.g. What save rate does a 30% discount need to break even?" aria-label="Your question">
+        <button type="submit" class="btn primary" id="ask-btn">Ask</button>
+      </form>
+    </section>
+
+    <!-- Simulator -->
+    <section class="panel" id="tab-sim" role="tabpanel" hidden>
+      <div class="sim">
+        <form class="sim-form" id="sim-form">
+          <fieldset>
+            <legend>Who gets the offer</legend>
+            <label>Contract
+              <select name="contract"><option value="">Any</option><option>Month-to-month</option><option>One year</option><option>Two year</option></select>
+            </label>
+            <label>Risk tier
+              <select name="risk_tier"><option value="">Any</option><option value="high">High (≥ 50%)</option><option value="medium">Medium (25–50%)</option><option value="low">Low (&lt; 25%)</option></select>
+            </label>
+            <label>Internet
+              <select name="internet_service"><option value="">Any</option><option>Fiber optic</option><option>DSL</option><option>No</option></select>
+            </label>
+            <label class="check"><input type="checkbox" name="only_positive_value" checked> Only customers where the offer is expected to pay off</label>
+          </fieldset>
+          <fieldset>
+            <legend>The offer</legend>
+            <label>Discount <output id="o-discount">20%</output>
+              <input type="range" name="discount_pct" min="5" max="50" step="5" value="20"></label>
+            <label>For how many months <output id="o-months">3</output>
+              <input type="range" name="offer_months" min="1" max="12" step="1" value="3"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Assumptions</legend>
+            <label>Save rate <output id="o-save">25%</output>
+              <input type="range" name="save_rate" min="5" max="60" step="5" value="25"></label>
+            <p class="hint">Share of would-be churners the offer keeps. Unknown until a pilot measures it.</p>
+            <label>Cost to contact one customer ($)
+              <input type="number" name="contact_cost" min="0" max="500" step="1" value="5"></label>
+            <label>Budget ($, optional)
+              <input type="number" name="budget" min="0" step="500" placeholder="No limit"></label>
+          </fieldset>
+        </form>
+        <div class="sim-out">
+          <div class="result-grid" id="sim-result"></div>
+          <p class="hint" id="sim-note"></p>
+          <div class="chart-card">
+            <h3>How many customers to contact</h3>
+            <p class="chart-sub">Net value over 12 months if we offer this discount to the riskiest customers first</p>
+            <div class="chart" id="curve"></div>
+            <details class="table-view"><summary>Show as table</summary><div id="curve-table"></div></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Segments -->
+    <section class="panel" id="tab-seg" role="tabpanel" hidden>
+      <label class="inline">Break down by
+        <select id="seg-by"></select>
+      </label>
+      <div id="seg-table"></div>
+    </section>
+
+    <!-- Model -->
+    <section class="panel" id="tab-model" role="tabpanel" hidden>
+      <div id="model-card"></div>
+      <div class="figs">
+        <figure><img src="/figures/gains.png" alt="Cumulative gains chart comparing the models" loading="lazy"></figure>
+        <figure><img src="/figures/profit.png" alt="Net value by share of customers contacted" loading="lazy"></figure>
+        <figure><img src="/figures/calibration.png" alt="Calibration of predicted churn probabilities" loading="lazy"></figure>
+        <figure><img src="/figures/importance.png" alt="Main drivers of churn risk" loading="lazy"></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    Portfolio project by <a href="https://github.com/zoe-lan" target="_blank" rel="noopener">Zoe (Xiaojin) Lan</a>.
+    Data: IBM Telco Customer Churn sample (7,043 customers). Money figures are estimates under stated
+    assumptions, not forecasts.
+  </footer>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.egg-info/
+# Built by `make build` (and by the Docker image). Not committed: always reproducible from the data.
+artifacts/
+# Raw eval runs; the latest summaries (latest_*.md) are committed.
+evals/results/*.json
+# macOS Finder files
+.DS_Store
