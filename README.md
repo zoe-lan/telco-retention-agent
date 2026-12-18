@@ -199,21 +199,4 @@ tests/             30 tests: data, economics, tools, agent loop, API client form
 docs/              business case, design decisions, lessons, deployment, code guide (Chinese)
 ```
 
-## Documentation
-
-- [Business case](docs/BUSINESS_CASE.md): the one-page recommendation for a head of retention
-- [Model report](reports/model_report.md): comparison, calibration, sensitivity, fairness audit
-- [Design decisions](docs/DECISIONS.md): what was decided and why
-- [Lessons and next steps](docs/LESSONS.md)
-- [Deployment](docs/DEPLOY.md)
-- [代码导读与技术说明](docs/GUIDE_zh.md): module-by-module walkthrough in Chinese
-
-## Data
-
-IBM Telco Customer Churn sample: 7,043 customers, 21 fields, from IBM's
-[telco-customer-churn-on-icp4d](https://github.com/IBM/telco-customer-churn-on-icp4d) repository (see it for terms).
-Money figures are estimates under the stated assumptions, not forecasts.
-
----
-
 Zoe (Xiaojin) Lan · [GitHub](https://github.com/zoe-lan) · [LinkedIn](https://www.linkedin.com/in/lanzoe)
